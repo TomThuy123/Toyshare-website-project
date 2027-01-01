@@ -14,7 +14,7 @@ function App() {
                 <Route path="/about" element={<AboutPage/>} />
                 <Route path="/games" element={<GamePage/>} />
                 <Route path="/games/bridge" element={<LevelPage/>} />
-                <Route path="/games/bridge/1" element={<BridgeGame/>} />
+                <Route path="/games/bridge/:number" element={<BridgeGame/>} />
                 <Route path="/questions" element={<QuestionPage/>} />
             </Routes>
         </HashRouter>

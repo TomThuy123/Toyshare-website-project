@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Link } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import '../styles/BridgeGame.css'
 import Header from '../../../../../shared/tsx/Header'
 import levels, { longestBeam, materials } from '../../../logic/bridgeLevel'
-import type { MaterialName } from '../../../logic/bridgeLevel'
+import type { Level, MaterialName } from '../../../logic/bridgeLevel'
 import { getArrows, getLooseDots, getTriangles } from '../../../logic/bridgeGuide'
 import { makePieces, makeWorld, moveWorld, stopWorld, wheelGap, wheelSize } from '../../../logic/bridgePhysics'
 import type { World } from '../../../logic/bridgePhysics'
@@ -24,11 +24,23 @@ function toScreenY(y: number) {
     return roadTop + y * square
 }
 
-// The level being played, until there are buttons to choose one
-const level = levels[0]
-const { dots, gapWidth, vehicle } = level
-
+// Reads the number at the end of the address and opens that level
 function BridgeGame() {
+    const { number } = useParams()
+    const level = levels[Number(number) - 1]
+
+    // There is no such level, so go back to the level page
+    if (level === undefined) {
+        return <Navigate to="/games/bridge" replace />
+    }
+
+    // A new key makes React start again with an empty bridge for every level
+    return <BridgeLevel key={number} level={level} />
+}
+
+// One level of the game
+function BridgeLevel({ level }: { level: Level }) {
+    const { dots, gapWidth, vehicle } = level
     const [beams, setBeams] = useState<Beam[]>([])
     const [history, setHistory] = useState<Beam[][]>([])
     const [material, setMaterial] = useState<MaterialName>('wood')
@@ -49,7 +61,7 @@ function BridgeGame() {
             arrows: getArrows(level, beams),
             triangles: getTriangles(level, beams),
         }
-    }, [beams])
+    }, [level, beams])
     const heldDots = dotLoads.filter((dotLoad) => {
         return dotLoad > 0
     }).length

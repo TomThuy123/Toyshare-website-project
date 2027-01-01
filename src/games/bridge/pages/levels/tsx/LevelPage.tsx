@@ -2,11 +2,10 @@ import { Link } from 'react-router'
 import '../styles/LevelPage.css'
 import Header from '../../../../../shared/tsx/Header'
 
-/* Every box on this page. When a level is finished, give it an address and change ready to true */
 const levelList = [
     { number: 1, address: '/games/bridge/1', ready: true },
-    { number: 2, address: '', ready: false },
-    { number: 3, address: '', ready: false },
+    { number: 2, address: '/games/bridge/2', ready: true },
+    { number: 3, address: '/games/bridge/3', ready: true },
     { number: 4, address: '', ready: false },
     { number: 5, address: '', ready: false }
 ]

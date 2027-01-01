@@ -1,0 +1,18 @@
+/* Whole page */
+.bridge-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: lightblue;
+}
+
+
+/* Game area */
+.bridge-area {
+    flex: 1;
+    margin: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: white;
+}

@@ -11,8 +11,142 @@
 .bridge-area {
     flex: 1;
     margin: 12px;
+    padding: 16px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
+    gap: 12px;
     background: white;
+}
+
+
+/* Numbers */
+.numbers-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.numbers-load {
+    padding: 10px 20px;
+    background: lightyellow;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.numbers-vehicle {
+    padding: 10px 20px;
+    background: mistyrose;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+/* Message */
+.message-container {
+    min-height: 24px;
+    font-size: 17px;
+    text-align: center;
+}
+
+
+/* Drawing */
+.drawing-container {
+    width: 100%;
+    max-width: 960px;
+    max-height: 56vh;
+    touch-action: manipulation;
+}
+
+.drawing-sky {
+    fill: aliceblue;
+}
+
+.drawing-water {
+    fill: skyblue;
+    fill-opacity: 0.8;
+}
+
+.drawing-land {
+    fill: darkseagreen;
+}
+
+.drawing-road {
+    stroke: #444444;
+    stroke-width: 12;
+    stroke-linecap: round;
+}
+
+.drawing-beam {
+    cursor: pointer;
+}
+
+.drawing-wood {
+    stroke: peru;
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.drawing-wood-broken {
+    stroke: red;
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.drawing-click {
+    stroke: transparent;
+    stroke-width: 24;
+}
+
+.drawing-dot {
+    cursor: pointer;
+}
+
+.drawing-car {
+    fill: crimson;
+}
+
+.drawing-wheel {
+    fill: #222222;
+}
+
+
+/* Buttons */
+.buttons-container {
+    min-height: 50px;
+    display: flex;
+    gap: 12px;
+}
+
+.buttons-delete {
+    padding: 12px 28px;
+    border: none;
+    background: lightgray;
+    color: black;
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.buttons-test {
+    padding: 12px 40px;
+    border: none;
+    background: orange;
+    color: black;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.buttons-again {
+    padding: 12px 40px;
+    border: none;
+    background: lightgreen;
+    color: black;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
 }

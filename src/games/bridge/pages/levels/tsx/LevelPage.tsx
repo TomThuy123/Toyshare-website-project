@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
 import '../styles/LevelPage.css'
 import Header from '../../../../../shared/tsx/Header'
 
@@ -11,6 +11,7 @@ const levelList = [
 ]
 
 function LevelPage() {
+    const navigate = useNavigate();
     return (
         <div className="level-container">
             <Header/>
@@ -28,7 +29,7 @@ function LevelPage() {
                                 {level.number > 1 && <div className="levels-line"></div>}
 
                                 {level.ready
-                                    ? <Link className="levels-box" to={level.address}>Màn {level.number}</Link>
+                                    ? <div className="levels-box" onClick={()=>{navigate(level.address)}}>Màn {level.number}</div> 
                                     : <div className="levels-soon">
                                         <div>Màn {level.number}</div>
                                         <div>Sắp ra mắt</div>

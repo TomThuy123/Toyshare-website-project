@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import '../styles/BridgeGame.css'
 import Header from '../../../../../shared/tsx/Header'
+import WinCard from './WinCard'
 import levels, { longestBeam, materials } from '../../../logic/bridgeLevel'
 import type { Level, MaterialName } from '../../../logic/bridgeLevel'
 import { getArrows, getLooseDots, getTriangles } from '../../../logic/bridgeGuide'
@@ -40,7 +41,12 @@ function BridgeGame() {
 
 // One level of the game
 function BridgeLevel({ level }: { level: Level }) {
+    const navigate = useNavigate()
     const { dots, gapWidth, vehicle } = level
+
+    // levels starts counting at 0, but the addresses start at 1
+    const levelNumber = levels.indexOf(level) + 1
+    const isLastLevel = levelNumber === levels.length
     const [beams, setBeams] = useState<Beam[]>([])
     const [history, setHistory] = useState<Beam[][]>([])
     const [material, setMaterial] = useState<MaterialName>('wood')
@@ -226,6 +232,22 @@ function BridgeLevel({ level }: { level: Level }) {
         setPhase('building')
     }
 
+    // Stops the movement first, so nothing keeps running after the student leaves
+    function leaveLevel(address: string) {
+        if (world !== null) {
+            stopWorld(world)
+        }
+        navigate(address)
+    }
+
+    function openNextLevel() {
+        if (isLastLevel) {
+            leaveLevel('/games/bridge')
+        } else {
+            leaveLevel(`/games/bridge/${levelNumber + 1}`)
+        }
+    }
+
     // First shows how many road dots are held up, then how much the whole bridge can hold
     function getLoadText() {
         if (heldDots < dotLoads.length) {
@@ -268,7 +290,7 @@ function BridgeLevel({ level }: { level: Level }) {
 
             {/* Game area */}
             <div className="bridge-area">
-                <Link to="/games/bridge">← Chọn màn</Link>
+                <div className="back-container" onClick={() => {leaveLevel('/games/bridge')}}>← Chọn màn</div>
 
                 {/* Numbers */}
                 <div className="numbers-container">
@@ -297,103 +319,116 @@ function BridgeLevel({ level }: { level: Level }) {
                     })}
                 </div>
 
-                {/* Drawing */}
-                <svg className="drawing-container" viewBox="0 0 800 460">
-                    <rect className="drawing-sky" x="0" y="0" width="800" height="460" />
-                    <rect className="drawing-land" x="0" y={roadTop - 6} width={gapLeft} height="266" />
-                    <rect className="drawing-land" x={toScreenX(gapWidth)} y={roadTop - 6} width="180" height="266" />
+                {/* Drawing, with the win card on top of it */}
+                <div className="drawing-area">
+                    <svg className="drawing-container" viewBox="0 0 800 460">
+                        <rect className="drawing-sky" x="0" y="0" width="800" height="460" />
+                        <rect className="drawing-land" x="0" y={roadTop - 6} width={gapLeft} height="266" />
+                        <rect className="drawing-land" x={toScreenX(gapWidth)} y={roadTop - 6} width="180" height="266" />
 
-                    {/* Triangles */}
-                    {phase === 'building' && triangles.map((triangle) => {
-                        const corners = triangle.map((dot) => {
-                            return `${toScreenX(points[dot].x)},${toScreenY(points[dot].y)}`
-                        })
-                        return <polygon key={triangle.join('-')} className="drawing-triangle" points={corners.join(' ')} />
-                    })}
+                        {/* Triangles */}
+                        {phase === 'building' && triangles.map((triangle) => {
+                            const corners = triangle.map((dot) => {
+                                return `${toScreenX(points[dot].x)},${toScreenY(points[dot].y)}`
+                            })
+                            return <polygon key={triangle.join('-')} className="drawing-triangle" points={corners.join(' ')} />
+                        })}
 
-                    {/* Road and beams. The second line is invisible and wider, so it is easier to click. */}
-                    {pieces.map((piece, i) => {
-                        const x1 = toScreenX(points[piece.from].x)
-                        const y1 = toScreenY(points[piece.from].y)
-                        const x2 = toScreenX(points[piece.to].x)
-                        const y2 = toScreenY(points[piece.to].y)
+                        {/* Road and beams. The second line is invisible and wider, so it is easier to click. */}
+                        {pieces.map((piece, i) => {
+                            const x1 = toScreenX(points[piece.from].x)
+                            const y1 = toScreenY(points[piece.from].y)
+                            const x2 = toScreenX(points[piece.to].x)
+                            const y2 = toScreenY(points[piece.to].y)
 
-                        if (piece.material === 'road') {
-                            return <line key={i} className="drawing-road" x1={x1} y1={y1} x2={x2} y2={y2} />
-                        }
+                            if (piece.material === 'road') {
+                                return <line key={i} className="drawing-road" x1={x1} y1={y1} x2={x2} y2={y2} />
+                            }
 
-                        let beamClass = piece.material === 'steel' ? 'drawing-steel' : 'drawing-wood'
-                        if (piece.beam === brokenBeam) {
-                            beamClass = 'drawing-beam-broken'
-                        }
+                            let beamClass = piece.material === 'steel' ? 'drawing-steel' : 'drawing-wood'
+                            if (piece.beam === brokenBeam) {
+                                beamClass = 'drawing-beam-broken'
+                            }
 
-                        return (
-                            <g key={i} className="drawing-beam" onClick={() => {deleteBeam(piece.beam)}}>
-                                <line className={beamClass} x1={x1} y1={y1} x2={x2} y2={y2} />
-                                <line className="drawing-click" x1={x1} y1={y1} x2={x2} y2={y2} />
-                            </g>
-                        )
-                    })}
+                            return (
+                                <g key={i} className="drawing-beam" onClick={() => {deleteBeam(piece.beam)}}>
+                                    <line className={beamClass} x1={x1} y1={y1} x2={x2} y2={y2} />
+                                    <line className="drawing-click" x1={x1} y1={y1} x2={x2} y2={y2} />
+                                </g>
+                            )
+                        })}
 
-                    {/* One arrow on each beam, moving towards the cliffs. The colour shows how hard the beam works. */}
-                    {phase === 'building' && arrows.map((arrow) => {
-                        const from = points[arrow.from]
-                        const to = points[arrow.to]
-                        const length = Math.hypot(to.x - from.x, to.y - from.y) * square
-                        const turn = Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI
+                        {/* One arrow on each beam, moving towards the cliffs. The colour shows how hard the beam works. */}
+                        {phase === 'building' && arrows.map((arrow) => {
+                            const from = points[arrow.from]
+                            const to = points[arrow.to]
+                            const length = Math.hypot(to.x - from.x, to.y - from.y) * square
+                            const turn = Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI
 
-                        return (
-                            <g
-                                key={`${arrow.from}-${arrow.to}`}
-                                transform={`translate(${toScreenX(from.x)} ${toScreenY(from.y)}) rotate(${turn})`}
-                            >
-                                <path
-                                    className={`drawing-arrow-${arrow.work}`}
-                                    d="M -10 -12 L 12 0 L -10 12 Z"
-                                    style={{ '--length': `${length}px` } as CSSProperties}
-                                />
-                            </g>
-                        )
-                    })}
+                            return (
+                                <g
+                                    key={`${arrow.from}-${arrow.to}`}
+                                    transform={`translate(${toScreenX(from.x)} ${toScreenY(from.y)}) rotate(${turn})`}
+                                >
+                                    <path
+                                        className={`drawing-arrow-${arrow.work}`}
+                                        d="M -10 -12 L 12 0 L -10 12 Z"
+                                        style={{ '--length': `${length}px` } as CSSProperties}
+                                    />
+                                </g>
+                            )
+                        })}
 
-                    {/* Dots. A red dot with a ! is a part of the road that nothing holds up. */}
-                    {phase === 'building' && points.map((dot, i) => {
-                        const isFalling = dots[i].y === 0 && looseDots.includes(i)
-                        let color = dot.fixed ? 'dimgray' : 'white'
-                        if (isFalling) {
-                            color = 'crimson'
-                        }
-                        if (selectedDot === i) {
-                            color = 'orange'
-                        } else if (selectedDot !== -1 && canConnect(selectedDot, i)) {
-                            color = 'gold'
-                        }
+                        {/* Dots. A red dot with a ! is a part of the road that nothing holds up. */}
+                        {phase === 'building' && points.map((dot, i) => {
+                            const isFalling = dots[i].y === 0 && looseDots.includes(i)
+                            let color = dot.fixed ? 'dimgray' : 'white'
+                            if (isFalling) {
+                                color = 'crimson'
+                            }
+                            if (selectedDot === i) {
+                                color = 'orange'
+                            } else if (selectedDot !== -1 && canConnect(selectedDot, i)) {
+                                color = 'gold'
+                            }
 
-                        return (
-                            <g key={i} className="drawing-dot" onClick={() => {clickDot(i)}}>
-                                <circle cx={toScreenX(dot.x)} cy={toScreenY(dot.y)} r="24" fill="transparent" />
-                                <circle cx={toScreenX(dot.x)} cy={toScreenY(dot.y)} r={isFalling ? 13 : 9} fill={color} stroke="black" strokeWidth="2" />
-                                {isFalling && <text className="drawing-dot-warning" x={toScreenX(dot.x)} y={toScreenY(dot.y) + 7}>!</text>}
-                            </g>
-                        )
-                    })}
+                            return (
+                                <g key={i} className="drawing-dot" onClick={() => {clickDot(i)}}>
+                                    <circle cx={toScreenX(dot.x)} cy={toScreenY(dot.y)} r="24" fill="transparent" />
+                                    <circle cx={toScreenX(dot.x)} cy={toScreenY(dot.y)} r={isFalling ? 13 : 9} fill={color} stroke="black" strokeWidth="2" />
+                                    {isFalling && <text className="drawing-dot-warning" x={toScreenX(dot.x)} y={toScreenY(dot.y) + 7}>!</text>}
+                                </g>
+                            )
+                        })}
 
-                    {/* Vehicle */}
-                    <rect
-                        className="drawing-car"
-                        x={-wheelGap * square / 2 - 8}
-                        y="-26"
-                        width={wheelGap * square + 16}
-                        height="22"
-                        rx="6"
-                        transform={`translate(${toScreenX((car.backWheel.x + car.frontWheel.x) / 2)} ${toScreenY(car.carY)}) rotate(${car.carTurn * 180 / Math.PI})`}
-                    />
-                    <circle className="drawing-wheel" cx={toScreenX(car.backWheel.x)} cy={toScreenY(car.backWheel.y)} r={wheelSize * square} />
-                    <circle className="drawing-wheel" cx={toScreenX(car.frontWheel.x)} cy={toScreenY(car.frontWheel.y)} r={wheelSize * square} />
+                        {/* Vehicle */}
+                        <rect
+                            className="drawing-car"
+                            x={-wheelGap * square / 2 - 8}
+                            y="-26"
+                            width={wheelGap * square + 16}
+                            height="22"
+                            rx="6"
+                            transform={`translate(${toScreenX((car.backWheel.x + car.frontWheel.x) / 2)} ${toScreenY(car.carY)}) rotate(${car.carTurn * 180 / Math.PI})`}
+                        />
+                        <circle className="drawing-wheel" cx={toScreenX(car.backWheel.x)} cy={toScreenY(car.backWheel.y)} r={wheelSize * square} />
+                        <circle className="drawing-wheel" cx={toScreenX(car.frontWheel.x)} cy={toScreenY(car.frontWheel.y)} r={wheelSize * square} />
 
-                    {/* Water in front, so things sink behind it */}
-                    <rect className="drawing-water" x={gapLeft} y="400" width={gapWidth * square} height="60" />
-                </svg>
+                        {/* Water in front, so things sink behind it */}
+                        <rect className="drawing-water" x={gapLeft} y="400" width={gapWidth * square} height="60" />
+                    </svg>
+
+                    {phase === 'success' && (
+                        <WinCard
+                            load={load}
+                            moneyUsed={level.money - moneyLeft}
+                            money={level.money}
+                            isLastLevel={isLastLevel}
+                            onBuildAgain={buildAgain}
+                            onNext={openNextLevel}
+                        />
+                    )}
+                </div>
 
                 {/* Buttons */}
                 <div className="buttons-container">
@@ -401,7 +436,6 @@ function BridgeLevel({ level }: { level: Level }) {
                     {phase === 'building' && <button className="buttons-delete" disabled={beams.length === 0} onClick={() => {changeBeams([])}}>Xóa hết</button>}
                     {phase === 'building' && <button className="buttons-test" onClick={testBridge}>Thử</button>}
                     {phase === 'falling' && <button className="buttons-again" onClick={buildAgain}>Sửa cầu</button>}
-                    {phase === 'success' && <button className="buttons-again" onClick={buildAgain}>Xây tiếp</button>}
                 </div>
             </div>
         </div>

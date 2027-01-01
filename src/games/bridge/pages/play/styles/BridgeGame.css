@@ -20,6 +20,12 @@
 }
 
 
+/* Back to the level page */
+.back-container {
+    cursor: pointer;
+}
+
+
 /* Numbers */
 .numbers-container {
     display: flex;
@@ -87,6 +93,14 @@
 
 
 /* Drawing */
+/* position: relative lets the win card sit on top of the drawing */
+.drawing-area {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
 .drawing-container {
     width: 100%;
     max-width: 960px;

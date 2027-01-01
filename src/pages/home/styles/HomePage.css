@@ -1,0 +1,23 @@
+.home {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: moccasin;
+}
+
+.home-main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.home-button {
+    width: 200px;
+    height: 64px;
+    background: lightgreen;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

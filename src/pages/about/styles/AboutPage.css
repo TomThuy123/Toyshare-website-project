@@ -1,0 +1,139 @@
+/* Whole page */
+.about-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: moccasin;
+}
+
+
+/* Intro section */
+.intro-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 64px 24px;
+    background: orange;
+}
+
+.intro-title {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+
+/* Story section */
+.story-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 64px 24px;
+    background: lightyellow;
+}
+
+.story-row {
+    display: flex;
+    gap: 32px;
+    width: 100%;
+    max-width: 900px;
+}
+
+.story-picture {
+    flex: 1;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: lightgreen;
+}
+
+.story-text {
+    flex: 1;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: white;
+}
+
+
+/* Values section */
+.values-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 64px 24px;
+    background: lightblue;
+}
+
+.values-title {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.values-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+}
+
+.values-box {
+    width: 180px;
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: white;
+}
+
+
+/* Contributor section */
+.contributors-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 64px 24px;
+    background: peachpuff;
+}
+
+.contributors-title {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.contributors-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+}
+
+.contributors-box {
+    width: 180px;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: white;
+}
+
+
+/* Phones: stack the story boxes */
+@media (max-width: 600px) {
+    .story-row {
+        flex-direction: column;
+    }
+
+    .story-picture {
+        flex: none;
+    }
+
+    .story-text {
+        flex: none;
+    }
+}

@@ -1,5 +1,6 @@
-import { bendAmount, dots, gapWidth, vehicle } from './bridgeLevel'
-import { findBrokenBeam, getForces, roadPieces } from './bridgeStrength'
+import { bendAmount } from './bridgeLevel'
+import type { Level, MaterialName } from './bridgeLevel'
+import { findBrokenBeam, getForces, getRoadPieces } from './bridgeStrength'
 import type { Beam } from './bridgeStrength'
 
 // Distances are in grid squares and times are in seconds.
@@ -19,12 +20,13 @@ export type Piece = {
     from: number
     to: number
     length: number
-    isRoad: boolean
+    material: MaterialName | 'road'
     isBroken: boolean
     beam: number
 }
 
 export type World = {
+    level: Level
     points: Point[]
     pieces: Piece[]
     backWheel: Point
@@ -59,27 +61,28 @@ function makePoint(x: number, y: number, weight: number, fixed: boolean): Point 
 }
 
 // Turns the road and the student's beams into pieces that can be drawn and moved
-export function makePieces(beams: Beam[]): Piece[] {
-    const road = roadPieces.map((piece) => {
-        return { ...piece, length: 1, isRoad: true, isBroken: false, beam: -1 }
+export function makePieces(level: Level, beams: Beam[]): Piece[] {
+    const road = getRoadPieces(level).map((piece): Piece => {
+        return { ...piece, length: 1, material: 'road', isBroken: false, beam: -1 }
     })
-    const wood = beams.map((beam, i) => {
-        const a = dots[beam.from]
-        const b = dots[beam.to]
+    const built = beams.map((beam, i): Piece => {
+        const a = level.dots[beam.from]
+        const b = level.dots[beam.to]
         const length = Math.hypot(b.x - a.x, b.y - a.y)
-        return { ...beam, length, isRoad: false, isBroken: false, beam: i }
+        return { ...beam, length, isBroken: false, beam: i }
     })
-    return [...road, ...wood]
+    return [...road, ...built]
 }
 
-export function makeWorld(beams: Beam[]): World {
+export function makeWorld(level: Level, beams: Beam[]): World {
     return {
-        points: dots.map((dot) => {
+        level,
+        points: level.dots.map((dot) => {
             return makePoint(dot.x, dot.y, dotWeight, dot.fixed)
         }),
-        pieces: makePieces(beams),
-        backWheel: makePoint(-1 - wheelGap / 2, wheelHeight, vehicle.weight / 2, false),
-        frontWheel: makePoint(-1 + wheelGap / 2, wheelHeight, vehicle.weight / 2, false),
+        pieces: makePieces(level, beams),
+        backWheel: makePoint(-1 - wheelGap / 2, wheelHeight, level.vehicle.weight / 2, false),
+        frontWheel: makePoint(-1 + wheelGap / 2, wheelHeight, level.vehicle.weight / 2, false),
         carY: wheelHeight,
         carTurn: 0,
         carSpeedY: 0,
@@ -146,7 +149,7 @@ function touchRoad(wheel: Point, a: Point, b: Point) {
 }
 
 // Keeps a wheel on top of the land and outside the cliffs
-function touchLand(wheel: Point) {
+function touchLand(wheel: Point, gapWidth: number) {
     const overLand = wheel.x < 0 || wheel.x > gapWidth
     if (overLand && wheel.y > wheelHeight && wheel.y < 0.1) {
         wheel.y = wheelHeight
@@ -205,9 +208,9 @@ function moveStep(world: World, time: number) {
 
     // 3. The wheels stand on the road and the land
     const touching = wheels.map((wheel) => {
-        let touches = touchLand(wheel)
+        let touches = touchLand(wheel, world.level.gapWidth)
         world.pieces.forEach((piece) => {
-            if (piece.isRoad && !world.roadBroken && touchRoad(wheel, world.points[piece.from], world.points[piece.to])) {
+            if (piece.material === 'road' && !world.roadBroken && touchRoad(wheel, world.points[piece.from], world.points[piece.to])) {
                 touches = true
             }
         })
@@ -278,6 +281,7 @@ function moveCarBody(world: World, time: number) {
 
 // Uses the calculator to decide if something breaks
 function checkBridge(world: World, beams: Beam[]) {
+    const { level } = world
     const carX = (world.backWheel.x + world.frontWheel.x) / 2
 
     if (world.result === 'driving') {
@@ -287,7 +291,7 @@ function checkBridge(world: World, beams: Beam[]) {
         const checkX = passedDot ? Math.floor(carX) : carX
         world.lastCarX = carX
 
-        const broken = findBrokenBeam(beams, checkX, vehicle.weight)
+        const broken = findBrokenBeam(level, beams, checkX, level.vehicle.weight)
         if (broken !== -1) {
             world.result = 'broken'
             world.brokenBeam = broken
@@ -297,9 +301,9 @@ function checkBridge(world: World, beams: Beam[]) {
             if (piece !== undefined) {
                 breakPiece(world, piece)
             }
-        } else if (carX > 0.5 && getForces(beams, carX) === null) {
+        } else if (carX > 0.5 && getForces(level, beams, carX) === null) {
             world.result = 'unstable'
-        } else if (carX > gapWidth + 0.5) {
+        } else if (carX > level.gapWidth + 0.5) {
             world.result = 'success'
         }
     }
@@ -308,7 +312,7 @@ function checkBridge(world: World, beams: Beam[]) {
     if ((world.result === 'broken' || world.result === 'unstable') && !world.roadBroken) {
         world.timeSinceBreak += 1 / 60
         const road = world.pieces.find((piece) => {
-            return piece.isRoad && world.points[piece.from].x <= carX && world.points[piece.to].x >= carX
+            return piece.material === 'road' && world.points[piece.from].x <= carX && world.points[piece.to].x >= carX
         })
         if (world.timeSinceBreak > 0.35 && road !== undefined) {
             breakPiece(world, road)

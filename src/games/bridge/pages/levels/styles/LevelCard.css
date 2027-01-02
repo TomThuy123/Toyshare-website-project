@@ -1,0 +1,48 @@
+/* Whole card. left and top come from LevelCard.tsx.
+   The minus margin moves it back by half its width, so its middle lines up with the node.
+   scroll-margin is the space kept free around the card when the map slides to show it */
+.card-container {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 220px;
+    height: 130px;
+    margin-left: -110px;
+    scroll-margin: 40px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(40, 70, 95, 0.3);
+    animation: card-open 0.25s ease-out;
+}
+
+/* A square turned by 45 degrees. Half of it is hidden in the card, so it looks like an arrow */
+.card-arrow {
+    position: absolute;
+    left: 101px;
+    width: 18px;
+    height: 18px;
+    background: white;
+    transform: rotate(45deg);
+}
+
+.card-play {
+    padding: 12px 34px;
+    background: #2f74ad;
+    border-radius: 8px;
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.card-play:hover {
+    background: #1f5382;
+}
+
+
+/* Movement */
+@keyframes card-open {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+}

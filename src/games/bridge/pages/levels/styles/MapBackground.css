@@ -1,0 +1,149 @@
+/* Whole background. It fills the page and sits behind everything else */
+.background-container {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    color: #8dbbd8;
+    pointer-events: none;
+}
+
+
+/* Cogwheels. opacity = how visible they are, from 0 to 1.
+   They grow with the screen: vh = 1% of its height, vw = 1% of its width.
+   max picks the bigger size, so they never get too small. min picks the smaller one, so they never get too wide */
+.background-gears {
+    position: absolute;
+    top: 90px;
+    right: 16px;
+    width: max(270px, min(42vh, 30vw));
+    opacity: 0.25;
+}
+
+.background-gear {
+    position: absolute;
+    top: 90px;
+    left: 14px;
+    width: max(130px, min(20vh, 14vw));
+    opacity: 0.25;
+}
+
+/* The time of each turn is set in MapBackground.tsx, because small cogwheels turn faster */
+.gear-turn {
+    animation: turn linear infinite;
+}
+
+
+/* Bridge. It takes the biggest of these three widths, so it grows with both wide and tall screens.
+   Its height is always 1/6 of its width, so 234vh makes it about 39% as high as the screen */
+.background-bridge {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: max(100%, 1200px, 225vh);
+    transform: translateX(-50%);
+    opacity: 0.7;
+}
+
+
+/* Vehicles.
+   --wobble = how much the body moves. 0 is completely still
+   --bounce-time and --tilt-time = the rhythm of the two small movements
+   --wheel-time = one full turn of a wheel, matched to the driving speed so the wheels don't slide */
+.vehicle-drive {
+    animation: drive 32s linear infinite;
+}
+
+.truck {
+    --wobble: 1.2;
+    --bounce-time: 0.6s;
+    --tilt-time: 1s;
+    --wheel-time: 1.61s;
+}
+
+.car {
+    --wobble: 0.7;
+    --bounce-time: 0.7s;
+    --tilt-time: 1.15s;
+    --wheel-time: 1.2s;
+}
+
+.scooter {
+    --wobble: 0.7;
+    --bounce-time: 0.5s;
+    --tilt-time: 0.85s;
+    --wheel-time: 0.91s;
+}
+
+.vehicle-bounce {
+    animation: bounce var(--bounce-time) ease-in-out infinite alternate;
+}
+
+/* transform-origin: center makes the body tilt around its own middle */
+.vehicle-tilt {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tilt var(--tilt-time) ease-in-out infinite alternate;
+}
+
+.vehicle-spokes {
+    animation: turn var(--wheel-time) linear infinite;
+}
+
+.vehicle-smoke {
+    opacity: 0;
+    animation: smoke 2.1s linear infinite;
+}
+
+
+/* Movements */
+@keyframes turn {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes drive {
+    from { transform: translateX(-80px); }
+    to { transform: translateX(1280px); }
+}
+
+@keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(calc(var(--wobble) * -1.7px)); }
+}
+
+@keyframes tilt {
+    from { transform: rotate(calc(var(--wobble) * -0.6deg)); }
+    to { transform: rotate(calc(var(--wobble) * 0.6deg)); }
+}
+
+@keyframes smoke {
+    0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+    15% { opacity: 0.8; }
+    100% { transform: translate(-26px, -13px) scale(1.7); opacity: 0; }
+}
+
+
+/* Short or narrow screens: smaller cogwheels, so they fit */
+@media (max-height: 600px), (max-width: 600px) {
+    .background-gears {
+        width: 150px;
+    }
+
+    .background-gear {
+        width: 72px;
+    }
+}
+
+/* Phones held upright: a smaller bridge, so both towers still fit */
+@media (max-width: 600px) {
+    .background-bridge {
+        width: 1200px;
+    }
+}
+
+/* Students who turned on "reduce motion" on their device see a still picture */
+@media (prefers-reduced-motion: reduce) {
+    .background-container * {
+        animation-play-state: paused;
+    }
+}

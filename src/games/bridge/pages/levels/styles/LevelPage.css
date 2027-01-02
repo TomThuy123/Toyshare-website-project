@@ -1,9 +1,13 @@
 /* Whole page. Exactly as high as the screen, so it never scrolls up and down */
 .level-container {
+    /* These two keep MapBackground inside this page, behind the map */
+    position: relative;
+    z-index: 0;
+
     display: flex;
     flex-direction: column;
     height: 100vh;
-    background: lightblue;
+    background: linear-gradient(to bottom, #e3f1fa, #c5dff0);
 }
 
 
@@ -41,7 +45,7 @@
 
 .map-line {
     fill: none;
-    stroke: gray;
+    stroke: #5b6b78;
     stroke-width: 12;
 }
 
@@ -53,13 +57,35 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
+    width: 116px;
+    height: 116px;
+    cursor: pointer;
+    transition: transform 0.2s ease-out;
+}
+
+.map-node:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* transition makes the turn take 0.9 seconds instead of jumping */
+.map-wheel {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.9s ease-out, fill 0.2s;
+}
+
+/* The white circle with the number. position: relative keeps it in front of the cogwheel */
+.map-number {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 72px;
+    height: 72px;
     background: white;
+    border-radius: 50%;
     font-size: 30px;
     font-weight: 700;
-    cursor: pointer;
 }
 
 

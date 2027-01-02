@@ -1,5 +1,6 @@
 import '../styles/LevelCard.css'
 import { useNavigate } from 'react-router'
+import { resetScroll } from '../ts/mapScroll';
 /* x and y are the middle of the node that was clicked */
 type LevelCardProps = {
     levelNumber: number
@@ -19,7 +20,11 @@ function LevelCard({ levelNumber, x, y }: LevelCardProps) {
             aria-label={`Màn ${levelNumber}`}
             style={{ left: x, top: isAbove ? y - 203 : y + 73 }}
             // Do auto scroll when card appears
-            ref={(card) => {card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })}}
+            ref={(card) => {
+                if (card === null) return
+                resetScroll()
+                card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })}
+            }
         >
             {/* The small arrow that points at the node */}
             <div className="card-arrow" style={{ top: isAbove ? 121 : -9 }}></div>

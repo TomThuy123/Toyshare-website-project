@@ -12,7 +12,7 @@ import type { World } from '../../../logic/bridgePhysics'
 import { getDotLoads, getLoad } from '../../../logic/bridgeStrength'
 import type { Beam } from '../../../logic/bridgeStrength'
 
-// The size of one grid square in the drawing, and where the gap starts
+// The size of one grid square in the drawing, and where the first gap starts
 const square = 110
 const gapLeft = 180
 const roadTop = 200
@@ -42,7 +42,7 @@ function BridgeGame() {
 // One level of the game
 function BridgeLevel({ level }: { level: Level }) {
     const navigate = useNavigate()
-    const { dots, gapWidth, vehicle } = level
+    const { lands, gaps, dots, vehicle } = level
 
     // levels starts counting at 0, but the addresses start at 1
     const levelNumber = levels.indexOf(level) + 1
@@ -323,8 +323,13 @@ function BridgeLevel({ level }: { level: Level }) {
                 <div className="drawing-area">
                     <svg className="drawing-container" viewBox="0 0 800 460">
                         <rect className="drawing-sky" x="0" y="0" width="800" height="460" />
-                        <rect className="drawing-land" x="0" y={roadTop - 6} width={gapLeft} height="266" />
-                        <rect className="drawing-land" x={toScreenX(gapWidth)} y={roadTop - 6} width="180" height="266" />
+
+                        {/* Lands. They are cut off at 0 and 800, the two sides of the drawing */}
+                        {lands.map((land) => {
+                            const left = Math.max(toScreenX(land.from), 0)
+                            const right = Math.min(toScreenX(land.to), 800)
+                            return <rect key={land.from} className="drawing-land" x={left} y={roadTop - 6} width={right - left} height="266" />
+                        })}
 
                         {/* Triangles */}
                         {phase === 'building' && triangles.map((triangle) => {
@@ -414,8 +419,10 @@ function BridgeLevel({ level }: { level: Level }) {
                         <circle className="drawing-wheel" cx={toScreenX(car.backWheel.x)} cy={toScreenY(car.backWheel.y)} r={wheelSize * square} />
                         <circle className="drawing-wheel" cx={toScreenX(car.frontWheel.x)} cy={toScreenY(car.frontWheel.y)} r={wheelSize * square} />
 
-                        {/* Water in front, so things sink behind it */}
-                        <rect className="drawing-water" x={gapLeft} y="400" width={gapWidth * square} height="60" />
+                        {/* Water in front of every gap, so things sink behind it */}
+                        {gaps.map((gap) => {
+                            return <rect key={gap.from} className="drawing-water" x={toScreenX(gap.from)} y="400" width={(gap.to - gap.from) * square} height="60" />
+                        })}
                     </svg>
 
                     {phase === 'success' && (

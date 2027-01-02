@@ -1,5 +1,5 @@
 import { bendAmount } from './bridgeLevel'
-import type { Level, MaterialName } from './bridgeLevel'
+import type { Gap, Level, MaterialName } from './bridgeLevel'
 import { findBrokenBeam, getForces, getRoadPieces } from './bridgeStrength'
 import type { Beam } from './bridgeStrength'
 
@@ -75,21 +75,24 @@ export function makePieces(level: Level, beams: Beam[]): Piece[] {
 }
 
 export function makeWorld(level: Level, beams: Beam[]): World {
+    // The vehicle starts on the first land, one square before the first gap
+    const startX = level.lands[0].to - 1
+
     return {
         level,
         points: level.dots.map((dot) => {
             return makePoint(dot.x, dot.y, dotWeight, dot.fixed)
         }),
         pieces: makePieces(level, beams),
-        backWheel: makePoint(-1 - wheelGap / 2, wheelHeight, level.vehicle.weight / 2, false),
-        frontWheel: makePoint(-1 + wheelGap / 2, wheelHeight, level.vehicle.weight / 2, false),
+        backWheel: makePoint(startX - wheelGap / 2, wheelHeight, level.vehicle.weight / 2, false),
+        frontWheel: makePoint(startX + wheelGap / 2, wheelHeight, level.vehicle.weight / 2, false),
         carY: wheelHeight,
         carTurn: 0,
         carSpeedY: 0,
         carTurnSpeed: 0,
         result: 'driving',
         brokenBeam: -1,
-        lastCarX: -1,
+        lastCarX: startX,
         timeSinceBreak: 0,
         roadBroken: false,
         isStopped: false,
@@ -148,15 +151,23 @@ function touchRoad(wheel: Point, a: Point, b: Point) {
     return true
 }
 
+// How far x is outside a gap. Inside the gap it is 0.
+function getDistance(gap: Gap, x: number) {
+    return Math.max(gap.from - x, x - gap.to, 0)
+}
+
 // Keeps a wheel on top of the land and outside the cliffs
-function touchLand(wheel: Point, gapWidth: number) {
-    const overLand = wheel.x < 0 || wheel.x > gapWidth
+function touchLand(wheel: Point, gaps: Gap[]) {
+    const nearest = gaps.reduce((best, gap) => {
+        return getDistance(gap, wheel.x) < getDistance(best, wheel.x) ? gap : best
+    })
+    const overLand = getDistance(nearest, wheel.x) > 0
     if (overLand && wheel.y > wheelHeight && wheel.y < 0.1) {
         wheel.y = wheelHeight
         return true
     }
     if (wheel.y >= 0.1) {
-        wheel.x = Math.min(Math.max(wheel.x, wheelSize), gapWidth - wheelSize)
+        wheel.x = Math.min(Math.max(wheel.x, nearest.from + wheelSize), nearest.to - wheelSize)
     }
     return false
 }
@@ -208,7 +219,7 @@ function moveStep(world: World, time: number) {
 
     // 3. The wheels stand on the road and the land
     const touching = wheels.map((wheel) => {
-        let touches = touchLand(wheel, world.level.gapWidth)
+        let touches = touchLand(wheel, world.level.gaps)
         world.pieces.forEach((piece) => {
             if (piece.material === 'road' && !world.roadBroken && touchRoad(wheel, world.points[piece.from], world.points[piece.to])) {
                 touches = true
@@ -291,6 +302,12 @@ function checkBridge(world: World, beams: Beam[]) {
         const checkX = passedDot ? Math.floor(carX) : carX
         world.lastCarX = carX
 
+        // The first half square of a gap is skipped, so the vehicle gets onto the road before it falls
+        const isOnBridge = level.gaps.some((gap) => {
+            return carX > gap.from + 0.5 && carX < gap.to
+        })
+        const lastLand = level.lands[level.lands.length - 1]
+
         const broken = findBrokenBeam(level, beams, checkX, level.vehicle.weight)
         if (broken !== -1) {
             world.result = 'broken'
@@ -301,9 +318,9 @@ function checkBridge(world: World, beams: Beam[]) {
             if (piece !== undefined) {
                 breakPiece(world, piece)
             }
-        } else if (carX > 0.5 && getForces(level, beams, carX) === null) {
+        } else if (isOnBridge && getForces(level, beams, carX) === null) {
             world.result = 'unstable'
-        } else if (carX > level.gapWidth + 0.5) {
+        } else if (carX > lastLand.from + 0.5) {
             world.result = 'success'
         }
     }

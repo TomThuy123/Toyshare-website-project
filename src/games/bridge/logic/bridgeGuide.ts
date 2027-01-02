@@ -1,4 +1,4 @@
-import { getForces, getRoadPieces, isHeld } from './bridgeStrength'
+import { getForces, getRoadPieces, getRoadPlaces, isHeld } from './bridgeStrength'
 import type { Beam } from './bridgeStrength'
 import { materials } from './bridgeLevel'
 import type { Level } from './bridgeLevel'
@@ -36,14 +36,14 @@ export function getLooseDots(level: Level, beams: Beam[]) {
 export function getArrows(level: Level, beams: Beam[]) {
     // How much of its strength each beam uses at the worst moment. 1 is its limit.
     const carrying = new Map<Beam, number>()
-    for (let x = 1; x < level.gapWidth; x++) {
+    getRoadPlaces(level).forEach((x) => {
         getForces(level, beams, x)?.forEach((force, i) => {
             if (Math.abs(force) > 0.001) {
                 const strain = Math.abs(force) * level.vehicle.weight / materials[beams[i].material].strength
                 carrying.set(beams[i], Math.max(strain, carrying.get(beams[i]) ?? 0))
             }
         })
-    }
+    })
 
     // Count how many beams each dot is away from a cliff, starting at the cliffs
     const steps = level.dots.map((dot) => {

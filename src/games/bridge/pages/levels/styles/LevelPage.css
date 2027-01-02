@@ -30,6 +30,29 @@
     overflow-y: hidden;
 }
 
+/* The scrollbar. Once its look is changed here, the browser also stops drawing the arrows */
+.map-container::-webkit-scrollbar {
+    height: 14px;
+}
+
+/* The strip behind the bar. See-through, so the page's gradient shows */
+.map-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* The bar you drag. The see-through border makes it look thinner, but it stays easy to grab */
+.map-container::-webkit-scrollbar-thumb {
+    background: #7fb0d3;
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 7px;
+}
+
+.map-container::-webkit-scrollbar-thumb:hover {
+    background: #2f74ad;
+    background-clip: padding-box;
+}
+
 /* The whole map. The lines and the nodes inside are all placed by counting pixels from its top left corner */
 .map-area {
     position: relative;

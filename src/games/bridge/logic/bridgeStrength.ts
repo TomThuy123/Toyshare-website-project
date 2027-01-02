@@ -12,12 +12,14 @@ export type Beam = Connection & {
     material: MaterialName
 }
 
-// The road is made of pieces that connect the road dots from left to right
+// In every gap, the road is made of pieces that connect the road dots from left to right
 export function getRoadPieces(level: Level) {
     const roadPieces: Connection[] = []
-    for (let x = 0; x < level.gapWidth; x++) {
-        roadPieces.push({ from: findRoadDot(level, x), to: findRoadDot(level, x + 1) })
-    }
+    level.gaps.forEach((gap) => {
+        for (let x = gap.from; x < gap.to; x++) {
+            roadPieces.push({ from: findRoadDot(level, x), to: findRoadDot(level, x + 1) })
+        }
+    })
     return roadPieces
 }
 
@@ -25,6 +27,18 @@ function findRoadDot(level: Level, x: number) {
     return level.dots.findIndex((dot) => {
         return dot.x === x && dot.y === 0
     })
+}
+
+// Where the road dots that need holding up are, from left to right.
+// The dots at the two ends of a gap are on land, so they are left out.
+export function getRoadPlaces(level: Level) {
+    const places: number[] = []
+    level.gaps.forEach((gap) => {
+        for (let x = gap.from + 1; x < gap.to; x++) {
+            places.push(x)
+        }
+    })
+    return places
 }
 
 // A beam with a loose end carries nothing, so it is left out of the calculation
@@ -237,9 +251,7 @@ export function isHeld(level: Level, beams: Beam[], dot: number) {
 // The most weight each road dot can hold before a beam breaks, from left to right.
 // A dot with nothing holding it up gets 0.
 export function getDotLoads(level: Level, beams: Beam[]) {
-    const loads: number[] = []
-
-    for (let x = 1; x < level.gapWidth; x++) {
+    return getRoadPlaces(level).map((x) => {
         const forces = getForces(level, beams, x)
         let load = forces === null ? 0 : Infinity
         forces?.forEach((force, i) => {
@@ -248,10 +260,8 @@ export function getDotLoads(level: Level, beams: Beam[]) {
         })
 
         // The tiny extra stops an exact 200 from being shown as 199
-        loads.push(Math.floor(load + 0.00001))
-    }
-
-    return loads
+        return Math.floor(load + 0.00001)
+    })
 }
 
 // The most weight the whole bridge can hold. This is the weakest road dot,

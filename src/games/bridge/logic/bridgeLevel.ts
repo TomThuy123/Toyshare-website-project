@@ -89,7 +89,7 @@ function makeDots(gaps: Gap[]) {
     return dots
 }
 
-// One gap, 4 squares wide. Every level uses this for now.
+// One gap, 4 squares wide. Most levels use this for now.
 const normalLands: Land[] = [
     { from: -2, to: 0, height: 0 },
     { from: 4, to: 6, height: 0 },
@@ -124,7 +124,12 @@ const levelSettings: LevelSettings[] = [
     {
         name: 'Màn 4',
         nodeCoordinates: { x: 840, y: 210 },
-        lands: normalLands,
+        // Two gaps, with a rock between them
+        lands: [
+            { from: -2, to: 0, height: 0 },
+            { from: 2, to: 3, height: 0 },
+            { from: 5, to: 7, height: 0 },
+        ],
         money: 20,
         vehicle: { name: 'Xe ba gác chở rau', weight: 320 },
     },

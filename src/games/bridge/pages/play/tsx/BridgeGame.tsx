@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import '../styles/BridgeGame.css'
 import BridgeDrawing from './parts/BridgeDrawing'
@@ -130,10 +130,20 @@ function BridgeLevel({ level }: { level: Level }) {
         }))
     }
 
-    /* Testing */
+    /* Start vehicle test */
+    const testStartTime = useRef(0)
     function testBridge() {
+        testStartTime.current = performance.now()
         clearMarks()
         startTest()
+    }
+
+    /* Cancelling test */
+    function cancelTest() {
+        /* Double-clicking Thử should not cancel */
+        if (performance.now() - testStartTime.current > 500) {
+            stopTest()
+        }
     }
 
     /* Next level */
@@ -209,7 +219,7 @@ function BridgeLevel({ level }: { level: Level }) {
                 onChooseMaterial={setMaterial}
                 onZoom={() => {setIsZoomedOut(!isZoomedOut)}}
                 onTest={testBridge}
-                onCancel={stopTest}
+                onCancel={cancelTest}
                 onBuildAgain={stopTest}
             />
         </div>

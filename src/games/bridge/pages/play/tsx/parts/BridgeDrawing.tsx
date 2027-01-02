@@ -9,6 +9,7 @@ import type { Beam } from '../../../../logic/bridgeStrength'
 import { scrollMap } from '../../../levels/ts/mapScroll'
 import { startDrag } from '../../ts/dragScroll'
 import { followCar, startFollow, stopFollow } from '../../ts/followCar'
+import { startPan } from '../../ts/openingPan'
 import { getPlace, keepPlace } from '../../ts/zoomView'
 
 /* Drawing sizes */
@@ -71,8 +72,15 @@ function BridgeDrawing({ level, beams, world, brokenBeam, isZoomedOut, selectedD
     const carX = toScreenX((car.backWheel.x + car.frontWheel.x) / 2)
     const carPlace = (carX - sceneLeft) / sceneWidth
 
-    /* Start following when a test starts */
+    /* Show the whole level once when it opens */
     const box = useRef<HTMLDivElement>(null)
+    useLayoutEffect(() => {
+        if (box.current !== null && box.current.scrollWidth > box.current.clientWidth) {
+            return startPan(box.current)
+        }
+    }, [])
+
+    /* Start following when a test starts */
     useLayoutEffect(() => {
         if (world !== null && box.current !== null) {
             startFollow(box.current)

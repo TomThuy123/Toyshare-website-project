@@ -4,29 +4,27 @@ export type Dot = {
     fixed: boolean
 }
 
-// A piece of land, from its left edge to its right edge, counted in grid squares.
-// height is not used yet, so keep it at 0. It is for the sloped bridges later.
+/* Land, in grid squares. Height is not used yet */
 export type Land = {
     from: number
     to: number
     height: number
 }
 
-// The empty space between two lands, where the student builds
+/* Space between two lands */
 export type Gap = {
     from: number
     to: number
 }
 
-// What is written by hand for each level
+/* Written by hand */
 type LevelSettings = {
     name: string
-    // The middle of this level's node on the map in LevelPage.tsx, in pixels.
-    // The map is 2400 wide and 430 high.
+    /* Position on the map */
     nodeCoordinates: { x: number, y: number }
-    // From left to right, with a gap between each land and the next
+    /* From left to right */
     lands: Land[]
-    // In triệu đồng
+    /* In triệu đồng */
     money: number
     vehicle: {
         name: string
@@ -34,15 +32,13 @@ type LevelSettings = {
     }
 }
 
-// A finished level: the settings, plus the gaps and dots the game makes from the lands
+/* Gaps and dots are made by the game */
 export type Level = LevelSettings & {
     gaps: Gap[]
     dots: Dot[]
 }
 
-// The materials a beam can be made of.
-// Strength is how much push or pull one beam can take before it breaks.
-// Price is for one beam, in triệu đồng.
+/* Materials. Price is in triệu đồng */
 export const materials = {
     wood: { name: 'Gỗ', strength: 200, price: 1 },
     steel: { name: 'Thép', strength: 400, price: 3 },
@@ -50,14 +46,13 @@ export const materials = {
 
 export type MaterialName = keyof typeof materials
 
-// The longest beam allowed: one square across, down or diagonally
+/* Longest beam allowed */
 export const longestBeam = 1.5
 
-// How much the bridge bends under weight. A bigger number bends more.
-// This only changes the movement, not the strength.
+/* Bigger bends more */
 export const bendAmount = 0.0001
 
-// Each gap starts where one land ends, and stops where the next land starts
+/* Find the gaps between lands */
 function makeGaps(lands: Land[]) {
     const gaps: Gap[] = []
     for (let i = 0; i < lands.length - 1; i++) {
@@ -66,22 +61,21 @@ function makeGaps(lands: Land[]) {
     return gaps
 }
 
-// Dots are counted in grid squares. y = 0 is the road, and y gets bigger going down.
-// Fixed dots are attached to the land, so they never move.
+/* Fill each gap with dots. y gets bigger going down */
 function makeDots(gaps: Gap[]) {
     const dots: Dot[] = []
     gaps.forEach((gap) => {
-        // Above the road. There is no land up here, so the two ends get no dot
+        /* Above the road */
         for (let x = gap.from + 1; x < gap.to; x++) {
             dots.push({ x, y: -1, fixed: false })
         }
 
-        // On the road
+        /* On the road */
         for (let x = gap.from; x <= gap.to; x++) {
             dots.push({ x, y: 0, fixed: x === gap.from || x === gap.to })
         }
 
-        // Under the road
+        /* Under the road */
         for (let x = gap.from; x <= gap.to; x++) {
             dots.push({ x, y: 1, fixed: x === gap.from || x === gap.to })
         }
@@ -89,16 +83,13 @@ function makeDots(gaps: Gap[]) {
     return dots
 }
 
-// One gap, 4 squares wide. Most levels use this for now.
+/* Default land placement */
 const normalLands: Land[] = [
     { from: -2, to: 0, height: 0 },
     { from: 4, to: 6, height: 0 },
 ]
 
-/* Every level of the bridge game, in order. To add a level, add one more { } below,
-   then draw the line to its node in LevelPage.tsx.
-   Levels 4 to 10 use quick numbers that are not balanced yet.
-   Lands use whole numbers. The first land ends at 0, because the drawing starts there. */
+/* Every level, in order. New levels also need a line in LevelPage.tsx */
 const levelSettings: LevelSettings[] = [
     {
         name: 'Màn 1',
@@ -124,13 +115,14 @@ const levelSettings: LevelSettings[] = [
     {
         name: 'Màn 4',
         nodeCoordinates: { x: 840, y: 210 },
-        // Two gaps, with a rock between them
+        /* Three gaps with two rocks */
         lands: [
             { from: -2, to: 0, height: 0 },
-            { from: 2, to: 3, height: 0 },
-            { from: 5, to: 7, height: 0 },
+            { from: 3, to: 4, height: 0 },
+            { from: 7, to: 8, height: 0 },
+            { from: 11, to: 13, height: 0 },
         ],
-        money: 20,
+        money: 32,
         vehicle: { name: 'Xe ba gác chở rau', weight: 320 },
     },
     {
@@ -177,7 +169,7 @@ const levelSettings: LevelSettings[] = [
     },
 ]
 
-// Adds the gaps and the dots to every level
+/* Add gaps and dots to every level */
 const levels = levelSettings.map((settings): Level => {
     const gaps = makeGaps(settings.lands)
     return { ...settings, gaps, dots: makeDots(gaps) }

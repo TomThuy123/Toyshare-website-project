@@ -4,11 +4,13 @@
 .card-container {
     position: absolute;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 220px;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 236px;
     height: 130px;
-    margin-left: -110px;
+    margin-left: -118px;
+    padding: 10px 16px;
     scroll-margin: 40px;
     background: white;
     border-radius: 10px;
@@ -19,19 +21,42 @@
 /* A square turned by 45 degrees. Half of it is hidden in the card, so it looks like an arrow */
 .card-arrow {
     position: absolute;
-    left: 101px;
+    left: 109px;
     width: 18px;
     height: 18px;
     background: white;
     transform: rotate(45deg);
 }
 
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.card-stars {
+    color: lightgray;
+    font-size: 18px;
+}
+
+.card-info {
+    font-size: 14px;
+}
+
+/* position: relative keeps the button in front of the arrow */
 .card-play {
-    padding: 12px 34px;
+    position: relative;
+    padding: 6px;
+    text-align: center;
     background: #2f74ad;
     border-radius: 8px;
     color: white;
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
 }

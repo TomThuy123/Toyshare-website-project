@@ -1,18 +1,23 @@
-import { IconArrowBackUp, IconPlayerPlay } from '@tabler/icons-react'
+import { IconArrowBackUp, IconPlayerPlay, IconX, IconZoomIn, IconZoomOut } from '@tabler/icons-react'
 import '../../styles/parts/BottomBar.css'
 import { materials } from '../../../../logic/bridgeLevel'
 import type { MaterialName } from '../../../../logic/bridgeLevel'
 
 type BottomBarProps = {
     isBuilding: boolean
+    isDriving: boolean
     isFallen: boolean
+    canZoom: boolean
+    isZoomedOut: boolean
     canUndo: boolean
     canClear: boolean
     chosenMaterial: MaterialName
     onUndo: () => void
     onClear: () => void
     onChooseMaterial: (name: MaterialName) => void
+    onZoom: () => void
     onTest: () => void
+    onCancel: () => void
     onBuildAgain: () => void
 }
 
@@ -21,9 +26,11 @@ const stripeColors = { wood: 'peru', steel: 'steelblue' }
 const materialNames: MaterialName[] = ['wood', 'steel']
 
 function BottomBar({
-    isBuilding, isFallen, canUndo, canClear, chosenMaterial,
-    onUndo, onClear, onChooseMaterial, onTest, onBuildAgain,
+    isBuilding, isDriving, isFallen, canZoom, isZoomedOut, canUndo, canClear, chosenMaterial,
+    onUndo, onClear, onChooseMaterial, onZoom, onTest, onCancel, onBuildAgain,
 }: BottomBarProps) {
+    const zoomName = isZoomedOut ? 'Lại gần' : 'Toàn cảnh'
+
     return (
         <div className="bottom-container">
             {/* Undo and delete */}
@@ -55,10 +62,21 @@ function BottomBar({
                 })}
             </div>
 
-            {/* Test or fix */}
-            {isFallen
-                ? <button className="bottom-again" onClick={onBuildAgain}>Sửa cầu</button>
-                : <button className="bottom-test" disabled={!isBuilding} onClick={onTest}><IconPlayerPlay size={20} />Thử</button>}
+            <div className="bottom-right">
+                {/* Zoom */}
+                {canZoom && (
+                    <button className="bottom-zoom" aria-label={zoomName} title={zoomName} onClick={onZoom}>
+                        {isZoomedOut ? <IconZoomIn size={24} /> : <IconZoomOut size={24} />}
+                    </button>
+                )}
+
+                {/* Test, cancel or fix */}
+                {isDriving && <button className="bottom-cancel" onClick={onCancel}><IconX size={20} />Hủy</button>}
+                {isFallen && <button className="bottom-again" onClick={onBuildAgain}>Sửa cầu</button>}
+                {!isDriving && !isFallen && (
+                    <button className="bottom-test" disabled={!isBuilding} onClick={onTest}><IconPlayerPlay size={20} />Thử</button>
+                )}
+            </div>
         </div>
     )
 }

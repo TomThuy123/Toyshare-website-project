@@ -29,10 +29,13 @@ function BridgeGame() {
 /* One level */
 function BridgeLevel({ level }: { level: Level }) {
     const navigate = useNavigate()
-    const { dots, vehicle } = level
+    const { lands, dots, vehicle } = level
 
     const levelNumber = levels.indexOf(level) + 1
     const isLastLevel = levelNumber === levels.length
+
+    /* Up to 4 squares already fit on the screen */
+    const canZoom = lands[lands.length - 1].from - lands[0].to > 4
 
     /* States */
     const [beams, setBeams] = useState<Beam[]>([])
@@ -40,6 +43,7 @@ function BridgeLevel({ level }: { level: Level }) {
     const [material, setMaterial] = useState<MaterialName>('wood')
     const [notEnoughMoney, setNotEnoughMoney] = useState(false)
     const [selectedDot, setSelectedDot] = useState(-1)
+    const [isZoomedOut, setIsZoomedOut] = useState(false)
     const { phase, world, brokenBeam, startTest, stopTest, forgetBrokenBeam } = useBridgeTest(level, beams)
 
     /* Calculate again only when the beams change */
@@ -162,6 +166,7 @@ function BridgeLevel({ level }: { level: Level }) {
                 beams={beams}
                 world={world}
                 brokenBeam={brokenBeam}
+                isZoomedOut={isZoomedOut}
                 selectedDot={selectedDot}
                 canConnect={canConnect}
                 onClickDot={clickDot}
@@ -192,14 +197,19 @@ function BridgeLevel({ level }: { level: Level }) {
 
             <BottomBar
                 isBuilding={phase === 'building'}
+                isDriving={phase === 'driving'}
                 isFallen={phase === 'falling'}
+                canZoom={canZoom}
+                isZoomedOut={isZoomedOut}
                 canUndo={history.length > 0}
                 canClear={beams.length > 0}
                 chosenMaterial={material}
                 onUndo={undo}
                 onClear={() => {changeBeams([])}}
                 onChooseMaterial={setMaterial}
+                onZoom={() => {setIsZoomedOut(!isZoomedOut)}}
                 onTest={testBridge}
+                onCancel={stopTest}
                 onBuildAgain={stopTest}
             />
         </div>

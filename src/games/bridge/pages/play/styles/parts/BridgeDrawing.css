@@ -1,11 +1,46 @@
+/* Lets --unit change smoothly */
+@property --unit {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 1px;
+}
+
+
+/* Scrolling box. --unit is the size of one drawing unit on the screen */
+.drawing-box {
+    --unit: min(100vw / var(--seen-width), (100vh - 196px) / 360, 1.625px);
+    transition: --unit 0.4s ease-in-out;
+    position: absolute;
+    inset: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+}
+
+.drawing-box:active {
+    cursor: grabbing;
+}
+
+
+/* Scene, as wide as the level */
+.drawing-scene {
+    position: relative;
+    width: calc(var(--unit) * var(--scene-width));
+    min-width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+
 /* Drawing */
 .drawing-container {
     position: absolute;
     top: 112px;
     left: 0;
     right: 0;
-    width: 100%;
-    max-width: 1300px;
+    width: calc(var(--unit) * var(--scene-width));
     height: calc(100% - 196px);
     margin: 0 auto;
     overflow: visible;
@@ -132,6 +167,10 @@
 
 /* Small screens */
 @media (max-width: 1024px) {
+    .drawing-box {
+        --unit: min(100vw / var(--seen-width), (100vh - 340px) / 360, 1.625px);
+    }
+
     .drawing-container {
         top: 210px;
         height: calc(100% - 340px);

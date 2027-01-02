@@ -1,0 +1,139 @@
+/* Drawing */
+.drawing-container {
+    position: absolute;
+    top: 112px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 1300px;
+    height: calc(100% - 196px);
+    margin: 0 auto;
+    overflow: visible;
+    touch-action: manipulation;
+}
+
+.drawing-water {
+    fill: skyblue;
+    fill-opacity: 0.8;
+}
+
+.drawing-land {
+    fill: darkseagreen;
+}
+
+.drawing-road {
+    stroke: #444444;
+    stroke-width: 12;
+    stroke-linecap: round;
+}
+
+.drawing-beam {
+    cursor: pointer;
+}
+
+.drawing-wood {
+    stroke: peru;
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.drawing-steel {
+    stroke: steelblue;
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.drawing-beam-broken {
+    stroke: red;
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.drawing-click {
+    stroke: transparent;
+    stroke-width: 24;
+}
+
+/* Triangles */
+.drawing-triangle {
+    fill: gold;
+    fill-opacity: 0.25;
+    pointer-events: none;
+    animation: triangle-flash 0.6s ease-out;
+}
+
+@keyframes triangle-flash {
+    from {
+        fill-opacity: 1;
+    }
+}
+
+/* Arrows */
+.drawing-arrow-easy {
+    fill: limegreen;
+    stroke: darkgreen;
+    stroke-width: 2;
+    pointer-events: none;
+    animation: arrow-move 2s linear infinite;
+}
+
+.drawing-arrow-hard {
+    fill: yellow;
+    stroke: #5c4400;
+    stroke-width: 2;
+    pointer-events: none;
+    animation: arrow-move 2s linear infinite;
+}
+
+.drawing-arrow-breaking {
+    fill: red;
+    stroke: white;
+    stroke-width: 2;
+    pointer-events: none;
+    animation: arrow-move 2s linear infinite;
+}
+
+@keyframes arrow-move {
+    0% {
+        transform: translateX(16px);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(calc(var(--length) - 16px));
+        opacity: 0;
+    }
+}
+
+.drawing-dot-warning {
+    fill: white;
+    font-size: 20px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.drawing-dot {
+    cursor: pointer;
+}
+
+.drawing-car {
+    fill: crimson;
+}
+
+.drawing-wheel {
+    fill: #222222;
+}
+
+
+/* Small screens */
+@media (max-width: 1024px) {
+    .drawing-container {
+        top: 210px;
+        height: calc(100% - 340px);
+    }
+}

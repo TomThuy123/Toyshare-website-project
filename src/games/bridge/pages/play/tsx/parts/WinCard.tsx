@@ -1,6 +1,5 @@
-import '../styles/WinCard.css'
+import '../../styles/parts/WinCard.css'
 
-/* Everything BridgeGame gives to this card */
 type WinCardProps = {
     load: number
     moneyUsed: number

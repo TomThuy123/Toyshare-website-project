@@ -1,0 +1,194 @@
+/* Bottom bar */
+.bottom-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+}
+
+
+/* Undo and delete */
+.bottom-edit {
+    justify-self: start;
+    padding: 4px;
+    display: flex;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #c5dcec;
+    border-radius: 14px;
+    box-shadow: 0 3px 8px rgba(31, 63, 92, 0.165);
+    pointer-events: auto;
+}
+
+.bottom-undo {
+    height: 40px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: #1f3f5c;
+    cursor: pointer;
+}
+
+.bottom-undo:hover:enabled {
+    background: #eaf4fc;
+}
+
+.bottom-undo:disabled {
+    color: #9db0c0;
+    cursor: default;
+}
+
+.bottom-clear {
+    height: 40px;
+    padding: 0 14px;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: #1f3f5c;
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.bottom-clear:hover:enabled {
+    background: #eaf4fc;
+}
+
+.bottom-clear:disabled {
+    color: #9db0c0;
+    cursor: default;
+}
+
+
+/* Materials */
+.bottom-materials {
+    padding: 4px;
+    display: flex;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #c5dcec;
+    border-radius: 14px;
+    box-shadow: 0 3px 8px rgba(31, 63, 92, 0.165);
+    pointer-events: auto;
+}
+
+.bottom-material {
+    height: 40px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: #1f3f5c;
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.bottom-material:hover:enabled {
+    background: #eaf4fc;
+}
+
+.bottom-material:disabled {
+    color: #9db0c0;
+    cursor: default;
+}
+
+.bottom-material-chosen {
+    height: 40px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #d9ebf9;
+    border: none;
+    border-radius: 10px;
+    color: #0c447c;
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.bottom-material-chosen:disabled {
+    color: #9db0c0;
+    cursor: default;
+}
+
+.bottom-stripe {
+    width: 20px;
+    height: 8px;
+    border-radius: 4px;
+}
+
+
+/* Test or fix */
+.bottom-test {
+    justify-self: end;
+    height: 50px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f5a623;
+    border: 2px solid #854f0b;
+    border-radius: 14px;
+    color: #412402;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.bottom-test:hover:enabled {
+    background: #ffb53a;
+}
+
+.bottom-test:disabled {
+    background: #e6d3ab;
+    border-color: #b09a72;
+    color: #85714c;
+    cursor: default;
+}
+
+.bottom-again {
+    justify-self: end;
+    height: 50px;
+    padding: 0 28px;
+    background: #f5a623;
+    border: 2px solid #854f0b;
+    border-radius: 14px;
+    color: #412402;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.bottom-again:hover {
+    background: #ffb53a;
+}
+
+
+/* Small screens */
+@media (max-width: 700px) {
+    .bottom-container {
+        padding: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+}

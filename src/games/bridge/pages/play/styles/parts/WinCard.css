@@ -1,4 +1,4 @@
-/* Covers the whole drawing, and keeps the card in the middle */
+/* Win card */
 .win-container {
     position: absolute;
     inset: 0;

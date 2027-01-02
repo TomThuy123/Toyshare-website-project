@@ -1,8 +1,8 @@
-/* Whole page */
+/* Whole page. Exactly as high as the screen, so it never scrolls up and down */
 .level-container {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    height: 100vh;
     background: lightblue;
 }
 
@@ -16,53 +16,63 @@
 }
 
 
-/* Levels section */
-.levels-container {
+/* Map section. Only scrolls sideways */
+.map-container {
     flex: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
     overflow-x: auto;
+    overflow-y: hidden;
 }
 
-/* margin: auto puts the row in the middle when there is enough space */
-.levels-row {
-    display: flex;
-    margin: auto;
-    padding: 24px;
+/* The whole map. The lines and the nodes inside are all placed by counting pixels from its top left corner */
+.map-area {
+    position: relative;
+    flex-shrink: 0;
+    width: 2400px;
+    height: 430px;
 }
 
-.levels-item {
-    display: flex;
-    align-items: center;
+.map-drawing {
+    width: 2400px;
+    height: 430px;
 }
 
-.levels-line {
-    width: 70px;
-    height: 10px;
-    background: gray;
+.map-line {
+    fill: none;
+    stroke: gray;
+    stroke-width: 12;
 }
 
-.levels-box {
+/* left and top come from nodeCoordinates in bridgeLevel.ts.
+   They place the corner of the circle, so translate moves it back by half its size to put its middle there. */
+.map-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 130px;
-    height: 130px;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
     background: white;
-    color: black;
-    font-size: 22px;
+    font-size: 30px;
     font-weight: 700;
-    text-decoration: none;
     cursor: pointer;
 }
 
-.levels-soon {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-    width: 130px;
-    height: 130px;
-    background: lightgray;
+
+/* Short screens: the whole map gets smaller, so nothing is cut off */
+@media (max-height: 600px) {
+    .map-area {
+        zoom: 0.7;
+    }
+}
+
+/* Very short screens, such as a phone held sideways */
+@media (max-height: 470px) {
+    .map-area {
+        zoom: 0.45;
+    }
 }
